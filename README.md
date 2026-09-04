@@ -316,9 +316,12 @@ re-evaluated only when their operational or hardware trigger becomes real.
 | Frontend build rejects Node.js | Use the version pinned in `.nvmrc`—currently Node.js 22.12.0. |
 
 For reproducible bugs and feature requests, open a
-[GitHub issue](https://github.com/oguzkabaca/SkyComet/issues) with the affected screen, expected
-behavior, actual behavior and relevant logs. Do not include API keys, private station details or
-serial-device identifiers in public reports.
+[GitHub issue](https://github.com/oguzkabaca/SkyComet/issues/new/choose) with the affected screen,
+expected behavior, actual behavior and relevant logs. Do not include API keys, private station
+details or serial-device identifiers in public reports.
+
+Suspected vulnerabilities go through the private channel described in
+[SECURITY.md](SECURITY.md), not through a public issue.
 
 ## Acknowledgments and data sources
 

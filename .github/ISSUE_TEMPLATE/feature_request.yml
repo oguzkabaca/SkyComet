@@ -1,0 +1,55 @@
+name: Feature request
+description: Suggest a capability for the operating desk.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        SkyComet is decision-first: the most useful requests describe the operating problem,
+        not just the control you would like to see.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do at the station?
+      description: The situation during a pass, and what currently gets in the way.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like SkyComet to do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: How do you handle it today?
+      description: Another program, a spreadsheet, a manual calculation, or nothing.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Closest area
+      options:
+        - Pass prediction and planning
+        - Live tracking
+        - RF, Doppler and link budget
+        - Rotor control or analysis
+        - Catalog and orbital data
+        - Space weather
+        - Interface, themes and layout
+        - Something else
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: acknowledgements
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked the Roadmap section of the README and this is not already listed.
+          required: true
+        - label: This is not a physical-rotor request that the alpha channel already gates off.

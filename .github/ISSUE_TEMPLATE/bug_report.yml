@@ -1,0 +1,87 @@
+name: Bug report
+description: Something in SkyComet behaves incorrectly.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not include API keys, your exact station coordinates, your callsign or
+        serial-device identifiers. None of them are needed to reproduce a defect.
+
+        Suspect a security vulnerability? Do not file it here — report it privately through
+        the Security tab (see [SECURITY.md](../blob/main/SECURITY.md)).
+
+  - type: dropdown
+    id: screen
+    attributes:
+      label: Affected screen
+      options:
+        - Quick Track
+        - Pass Planner
+        - Satellite Passes
+        - RF Planner
+        - Catalog
+        - Space Weather
+        - Operator Brief
+        - Settings
+        - Startup / update
+        - Other or not screen-specific
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: SkyComet version
+      description: The installer file name or the version shown in the application.
+      placeholder: 0.1.0-alpha.2
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the numbers you saw if the report is about a calculation.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Select …
+        3. Observe …
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error text
+      description: Any error message shown in the application, redacted as described above.
+      render: text
+
+  - type: input
+    id: environment
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+
+  - type: checkboxes
+    id: data-state
+    attributes:
+      label: Data state
+      options:
+        - label: A station location is set in Settings.
+        - label: Catalog sync has completed successfully at least once.
+        - label: The satellite's TLE age was under 24 hours when this happened.
