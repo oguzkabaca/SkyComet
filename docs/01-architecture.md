@@ -3,29 +3,29 @@
 ## Overview
 
 ```
-┌──────────────────────────────────────────────────┐
-│                  Frontend (React)                │
-│  screens/  viz/  chrome/  stores/  lib/format/   │
-└────────────────────┬─────────────────────────────┘
-                     │ Tauri IPC
-       invoke()  ◄───┼───► emit() / listen()
-                     │
-┌────────────────────▼─────────────────────────────┐
-│              Tauri boundary (src-tauri/src)      │
-│  commands/    events/    state.rs                │
-│  (only: parameter conversion, serde, error map)  │
-└────────────────────┬─────────────────────────────┘
-                     │ pure Rust calls
-┌────────────────────▼─────────────────────────────┐
-│                core/  (pure business logic)      │
-│  db/ tle/ orbit/ satellite/ frequency/ sync/     │
-│  analysis/ radio/ space_weather/ telemetry/      │
-│  rotor/ operator/ location/                      │
-└────────────────────┬─────────────────────────────┘
-                     │
-                ┌────▼────┐
-                │ SQLite  │  (rusqlite, bundled)
-                └─────────┘
+┌──────────────────────────────────────────────────────────┐
+│                     Frontend (React)                     │
+│  screens/  viz/  components/  stores/  lib/  theme/      │
+└─────────────────────────┬────────────────────────────────┘
+                          │ Tauri IPC
+            invoke()  ◄───┼───►  emit() / listen()
+                          │
+┌─────────────────────────▼────────────────────────────────┐
+│           Tauri boundary (src-tauri/src)                 │
+│  commands/  +  lib.rs (setup, managed state, tick loop)  │
+│  (only: parameter conversion, serde, error mapping)      │
+└─────────────────────────┬────────────────────────────────┘
+                          │ pure Rust calls
+┌─────────────────────────▼────────────────────────────────┐
+│                core/  (pure business logic)              │
+│  db/ tle/ orbit/ satellite/ radio/ antenna/ analysis/    │
+│  rotor/ space_weather/ telemetry/ location/              │
+│  + observer.rs profile.rs sync.rs tracking.rs            │
+└─────────────────────────┬────────────────────────────────┘
+                          │
+                     ┌────▼────┐
+                     │ SQLite  │  (rusqlite, bundled)
+                     └─────────┘
 ```
 
 ## Layer responsibilities
@@ -33,51 +33,70 @@
 ### `core/` — pure business logic
 - Does **not** know about Tauri; `tauri::*` is never imported
 - Only `std`, third-party crates, and `serde`
-- Testable and callable from a CLI
+- Testable and callable without a running desktop shell
 - Error type: each module defines its own `Error` enum via `thiserror`
 
 ### `commands/` — IPC adapter
-- `#[tauri::command]` functions live here
+- `#[tauri::command]` functions live here, grouped by domain:
+  `catalog`, `location`, `passes`, `profile`, `rf`, `rotor`, `serial_rotor`,
+  `space_weather`, `tracking`
 - Single job: arguments → `core::*` call → `Result<T, String>`
 - Business logic is **forbidden**. If a command exceeds 20 lines, move it into `core/`.
 
-### `events/` — push adapter
-- Tokio tasks (tick loop, sync scheduler)
-- `app.emit("event_name", payload)` calls
-- Calls `core/` functions and broadcasts the result
+### `lib.rs` — application setup and push side
+- Builds the Tauri app: migrations, startup bootstrap, plugin registration
+- Owns the long-lived managed state handed to commands via `.manage()`:
+  database handle, tracking state, TLE cache, sync coordinator, rotor connection
+- Owns the Tokio tasks that push to the frontend: the 500 ms tracking tick loop,
+  the startup/periodic data-refresh checks
+- Declares the event-name constants so backend and frontend cannot drift silently
 
-### `state.rs` — shared state
-- The `AppState` struct, wired via Tauri `.manage()`
-- Only **long-lived** resources: DB connection, location, active satellite id
-- Transient state is held in the UI (Zustand)
+Transient UI state (selection, filters, theme) is held in the frontend, not in
+managed Rust state.
 
 ## IPC contract
 
+The typed wrappers live in `frontend/src/lib/ipc/`. Rust and TypeScript types are kept
+in sync by hand; every command below has a wrapper there.
+
 ### Commands (frontend → backend, request/response)
+
 ```typescript
-invoke<TrackingSnapshot>('get_current_snapshot', { noradId: 25544 })
-invoke<PassSummary[]>('get_passes', { noradId: 25544, durationHours: 24 })
-invoke<void>('set_active_satellite', { noradId: 25544 })
+invoke<TrackingSnapshot>('get_tracking_snapshot', { norad: 25544 })
+invoke<Pass[]>('list_passes', { norad: 25544, hoursAhead: 24, minElevationDeg: null })
+invoke<void>('start_tracking', { norad: 25544 })
 ```
+
+Forty commands are registered in total, covering catalog and TLE sync, pass search and
+feasibility, RF (Doppler curve, link budget), space weather, profiles, location detection,
+tracking lifecycle and the (alpha-gated) serial rotor surface.
 
 ### Events (backend → frontend, push)
+
+| Event | Payload | Emitted by |
+|---|---|---|
+| `tracking_update` | live look angles, range, Doppler, pass phase | tick loop (500 ms) |
+| `tracking_error` | tracking failure detail | tick loop |
+| `startup_status` | bootstrap progress and outcome | startup task |
+| `data_refresh` | TLE / space-weather refresh attempt result | refresh task |
+| `catalog_sync` | catalog sync phase and progress | `sync_catalog` command |
+| `profile_changed` | profile kind that changed | `set_profile` / `reset_profile` |
+| `location_changed` | new observer location | `set_location` |
+
 ```typescript
-listen<TrackingSnapshot>('tracking_tick', e => store.update(e.payload))
-listen<SyncStatus>('sync_progress', e => store.setSync(e.payload))
-listen<RotorStatus>('rotor_status', e => store.setRotor(e.payload))
+listen<TrackingSnapshot>('tracking_update', (e) => store.update(e.payload));
+listen<CatalogSyncEvent>('catalog_sync', (e) => setSyncPhase(e.payload.phase));
 ```
 
-### Type safety
-- Rust: `#[derive(Serialize, Deserialize, TS)]` with `ts-rs` (optional, phase 3+)
-- TypeScript: `lib/ipc/types.ts` kept in sync by hand (F0–F2)
-- After phase 3, automatic generation with `ts-rs` is evaluated
+There is no REST or WebSocket layer; `invoke` and `emit` are the only channels.
 
 ## Concurrency policy
 
 - All I/O runs in `tokio` tasks
 - `core/` functions are **synchronous wherever possible**
-- DB: `std::sync::Mutex<Connection>` (rusqlite is already synchronous)
+- DB: `Mutex<Connection>` (rusqlite is already synchronous)
 - Async is used only for HTTP fetches and long-running jobs
+- Per-dataset single-flight guards keep startup and periodic refreshes from overlapping
 
 ## Error policy
 
@@ -86,17 +105,18 @@ listen<RotorStatus>('rotor_status', e => store.setRotor(e.payload))
 | `core/<module>` | `thiserror` enum (`TleError`, `OrbitError`, …) |
 | `core` aggregate | `anyhow::Error` (top-level combinator) |
 | `commands/` | `Result<T, String>` (Tauri requirement) |
-| Frontend | Promise reject → toast/error state |
+| Frontend | Promise reject → explicit error state on the screen |
 
-`unwrap()` and `panic!` are forbidden — allowed only in tests and `main.rs` setup.
+`unwrap()` and `panic!` are forbidden in production code — allowed only in tests and
+application setup.
 
 ## Performance targets
 
 | Operation | Target |
 |---|---|
-| `get_current_snapshot` | < 5 ms |
-| `get_next_passes(24h)` | < 200 ms |
+| `get_tracking_snapshot` | < 5 ms |
+| `list_passes` (24 h) | < 200 ms |
 | Tick loop emit | 500 ms ± 50 ms |
 | Application cold start | < 3 s |
 | Frontend first render | < 500 ms |
-| Sync (1000 satellites) | < 30 s |
+| Catalog sync (~2 700 satellites) | < 30 s |

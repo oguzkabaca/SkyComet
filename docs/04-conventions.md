@@ -4,7 +4,7 @@
 
 - **UTF-8, no BOM, LF line endings**
 - Enforced by `.gitattributes`
-- v1 suffered from mojibake — zero tolerance here
+- Mixed encodings produce mojibake that survives into shipped binaries — zero tolerance
 - PowerShell scripts are the exception: CRLF (Windows)
 
 ## Language and naming
@@ -24,10 +24,12 @@ cargo clippy -- -D warnings   # warning = error
 
 ### Prohibitions
 - `unwrap()` and `expect()` are **forbidden** in production code
-  - Exceptions: `main.rs` setup, doc tests, unit tests
+  - Exceptions: application setup in `lib.rs`/`main.rs`, doc tests, unit tests
 - `panic!` is forbidden
 - `unsafe` is forbidden (write an ADR if needed)
 - `as` cast: prefer `TryFrom` for integer conversions
+- Magic numbers are forbidden: a named `const` plus a line in
+  [`docs/calculations.md`](calculations.md), in the same commit
 
 ### Module boundaries
 - A single file over 400 lines → split it
@@ -54,9 +56,12 @@ async fn fetch_tle() -> Result<Vec<Tle>, String> {
 
 ### Trait policy
 - A trait is written only once **2+ implementations** exist
-- v1's 14 port files were an antipattern. Do not repeat it.
-- Legitimate example: `RotorBackend` (simulator + serial)
+- Legitimate example: `RotorBackend` (simulator + serial transport)
 - Illegitimate example: a `TleFetcher` trait for a single HTTP implementation
+
+An interface written for one implementation is indirection without abstraction: it costs a
+file, a mock and a layer of indirection, and it buys nothing until the second implementation
+actually arrives.
 
 ## TypeScript style
 
@@ -66,23 +71,29 @@ async fn fetch_tle() -> Result<Vec<Tle>, String> {
 - `any` is **forbidden** — use `unknown` + narrowing
 
 ### Type synchronization
-- F0–F2: Rust ↔ TS types kept in sync **by hand** (`lib/ipc/types.ts`)
-- F3+: automatic generation with `ts-rs` is evaluated
+Rust ↔ TypeScript types are kept in sync **by hand** in `frontend/src/lib/ipc/`. Automatic
+generation (`ts-rs`) has not been adopted; if the manual surface starts drifting, that is
+the trigger to reconsider it with an ADR.
 
 ### Component rules
 - One component per file
 - A component over 300 lines → split it
-- State: escalate in order `useState` → context → Zustand
+- State escalates in order: `useState` → React context (`src/stores/`) → a dedicated store
+  library only if context stops being enough. No external state library is used today.
 
 ## Test discipline
 
 ### Rust
 - At least one unit test per `pub fn`
 - Integration tests for modules with I/O (the `tests/` folder)
+- `tests/db_safety.rs` is the user-data safety gate: a malformed or hostile payload must
+  never destroy stored data
 
 ### Frontend
-- Component tests are not mandatory (visual verification suffices)
-- Vitest for custom hooks
+- Vitest covers pure logic (scoring, caching, formatting, RF derivation) and the
+  screen-contract tests that assert rendered control structure and accessibility
+  attributes
+- Full visual verification is still done by running the app
 
 ## Commit discipline
 
@@ -106,6 +117,7 @@ ui: extract polar plot from pass planner screen
 ### Rules
 - One focused topic per commit
 - `--no-verify` is forbidden (hooks are serious)
+- Force-pushing `main` is forbidden
 
 ## File organization
 
@@ -125,35 +137,37 @@ core/tle/
 ```
 commands/
   mod.rs          ← #[tauri::command] re-export
-  location.rs
-  tracking.rs
-  passes.rs
-  rotor.rs
+  catalog.rs   location.rs   passes.rs    profile.rs
+  rf.rs        rotor.rs      serial_rotor.rs
+  space_weather.rs           tracking.rs
 ```
 
 ## Performance discipline
 
 - Spans via `tracing`: annotate heavy functions with `#[instrument]`
-- Performance regression: measure a baseline at the end of a phase, compare in the next
+- Performance regressions are caught against a recorded baseline (cold start is measured
+  and logged at startup), not against a feeling
 - Measure memory after a 5-minute tick loop; fix any leak
 
 ## Dependency policy
 
 ### Adding a crate
-- Write an ADR when adding a new crate (`docs/decisions/NNN-<name>.md`)
+- Write an ADR when adding a new crate (`docs/decisions/NNNN-<name>.md`)
 - Prefer: active maintenance, popularity, pure Rust
-- License + audit check via `cargo deny`
+- `cargo audit` and `npm audit` run in CI on every lockfile change and weekly
+  ([`.github/workflows/audit.yml`](../.github/workflows/audit.yml))
 
 ### Frontend packages
 - Before adding a package, ask whether the existing toolkit can do it
-- Bundle size is tracked (in the end-of-phase report)
+- The production bundle is checked after each build; unexplained growth is a review trigger
 
-## Antipatterns not inherited from v1
+## Antipatterns we avoid
 
 | Antipattern | Why we avoid it |
 |---|---|
-| A single `container.py` with 21 objects | Single point of failure, nightmare to change |
-| An `XxxPort` Protocol for every module | Unnecessary when there is a single implementation |
-| FastAPI lifespan + SnapshotStore + WS router triangle | `app.emit()` solves all three layers |
-| 8+ levels of directory hierarchy | `core/<module>` + `commands/` is enough |
-| Turkish identifiers and mojibake comments | Encoding pain |
+| One god object wiring every dependency | Single point of failure, nightmare to change |
+| A trait/interface per module with one implementation | Indirection without abstraction |
+| A local HTTP or WebSocket layer inside the desktop app | `invoke` + `emit` already solve all of it |
+| Deep directory hierarchies | `core/<module>` + `commands/` is enough |
+| Business logic in the IPC adapter | Makes `core/` untestable in isolation |
+| Non-English identifiers and mixed encodings | Encoding pain in a public repository |
