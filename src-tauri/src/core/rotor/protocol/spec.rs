@@ -2,9 +2,9 @@
 //! (ADR 0010 K3). No per-protocol code: command templates (token-based) and a
 //! response pattern drive a single generic [`super::engine::ProtocolEngine`].
 //!
-//! Scope (F8.2): 3 ASCII presets — GS-232A, GS-232B, EasyComm II. SPID ROT2
-//! (binary 13-byte frame) is deferred (docs/backlog.md). Transport hints are
-//! defined as fields but **unused until F9** (real serial port).
+//! Scope: 3 ASCII presets — GS-232A, GS-232B, EasyComm II. SPID ROT2 (binary
+//! 13-byte frame) is deferred. Transport hints are defined here but read only
+//! by the serial transport, never by the codec.
 //!
 //! Numeric scale/offset follows `docs/calculations.md` §8.2:
 //! decode `value = raw·scale + offset`, encode `raw = round((value − offset)/scale)`.
@@ -20,7 +20,7 @@ pub enum Operation {
     Stop,
 }
 
-/// Serial parity (transport hint; F9). ASCII presets default to `None`.
+/// Serial parity (transport hint). ASCII presets default to `None`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Parity {
@@ -29,7 +29,7 @@ pub enum Parity {
     Odd,
 }
 
-/// Serial stop bits (transport hint; F9).
+/// Serial stop bits (transport hint).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum StopBits {
@@ -37,8 +37,8 @@ pub enum StopBits {
     Two,
 }
 
-/// Serial transport parameters. **Defined now, used in F9** (real serial port);
-/// the F8 engine is transport-independent and never reads these.
+/// Serial transport parameters — read by the real serial port only; the
+/// engine is transport-independent and never reads these.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TransportHints {
     pub baud: u32,
@@ -87,7 +87,7 @@ pub struct ProtocolSpec {
 
 impl ProtocolSpec {
     /// Yaesu GS-232A preset. Set `Waaa eee\r`; position readout `+0aaa+0eee`
-    /// (forward-spec; physically verified in F9).
+    /// (forward-spec; not yet verified against physical hardware).
     pub fn preset_gs232a() -> Self {
         Self {
             name: "GS-232A".to_string(),
@@ -132,7 +132,7 @@ impl ProtocolSpec {
         }
     }
 
-    /// All built-in ASCII presets (F8.2). Ordering is stable for UI listing.
+    /// All built-in ASCII presets. Ordering is stable for UI listing.
     pub fn ascii_presets() -> Vec<ProtocolSpec> {
         vec![
             Self::preset_gs232a(),

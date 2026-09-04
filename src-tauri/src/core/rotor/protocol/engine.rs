@@ -1,10 +1,11 @@
 //! Protocol engine — a single concrete, transport-independent codec driven by
 //! [`ProtocolSpec`] data (ADR 0010 K3). Encodes a position into command bytes
 //! and decodes a readout back into a position. **Pure**: no serial I/O, fully
-//! fixture-testable without hardware (the F8 key insight).
+//! fixture-testable without hardware.
 //!
-//! Not a trait — one struct parameterized by data (AGENTS §1.4: a trait needs
-//! 2+ real impls; the rotor backend trait is `RotorBackend` in F8.3).
+//! Not a trait — one struct parameterized by data (docs/04-conventions.md: a
+//! trait needs 2+ real implementations; the backend-level trait is
+//! `RotorBackend`).
 //!
 //! Numeric mapping follows `docs/calculations.md` §8.2:
 //! encode `raw = round((value − offset) / scale)`, decode `value = raw·scale + offset`.

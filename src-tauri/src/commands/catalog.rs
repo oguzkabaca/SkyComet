@@ -1,12 +1,12 @@
-//! Catalog IPC surface (F5).
+//! Catalog IPC surface.
 //!
 //! Bridges `core/satellite` and `core/sync` to the frontend. Background
 //! sync runs in a `tauri::async_runtime::spawn` so the UI stays
 //! responsive; progress + completion events are emitted on the
 //! `catalog_sync` channel.
 //!
-//! After a successful sync the TLE cache is invalidated here (the
-//! caller-owns-invalidation rule from `knowledge/db.md`).
+//! After a successful sync the TLE cache is invalidated here: the sync layer
+//! never touches the cache, so whoever triggers a write owns the invalidation.
 
 use std::sync::Arc;
 
@@ -23,7 +23,7 @@ use crate::core::sync::{self, Dataset, SyncCoordinator, SyncOutcome};
 use crate::core::tle::cache::TleCache;
 use crate::core::tle::fetcher::DEFAULT_AMATEUR_ONLY;
 
-/// Roadmap §F5: prompt the user to re-sync after this much.
+/// Prompt the user to re-sync after this much.
 const CATALOG_STALE_DAYS: i64 = 30;
 
 const CATALOG_SYNC_EVENT: &str = "catalog_sync";

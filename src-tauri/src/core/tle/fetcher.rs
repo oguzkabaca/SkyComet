@@ -61,9 +61,9 @@ impl CelestrakGroup {
 // `source` column (last-wins `ON CONFLICT`), so an amateur satellite's tag
 // survives its other group memberships. Appending a group after `Amateur`
 // would silently drop amateur satellites from every default view (the exact
-// symptom Oğuz caught with the ISS). This turns a reorder into a build error;
-// the structural fix (a satellite↔group many-to-many table) is B-017,
-// deferred to beta — see docs/decisions/0015-tle-group-membership.md.
+// symptom observed with the ISS). This turns a reorder into a build error;
+// the structural fix (a satellite↔group many-to-many table) is deferred to
+// beta — see docs/decisions/0015-tle-group-membership.md.
 const _: () = {
     let all = CelestrakGroup::ALL;
     assert!(

@@ -3,10 +3,9 @@
 //! and the snapshot file's `schema_version` field).
 //!
 //! Schema history:
-//! - v1 (F5): satellites + frequencies only. TLE seeded manually via
-//!   `cargo run --bin seed_tle`.
-//! - v2 (F6 / B-004): adds `tle` array sourced from CelesTrak — first
-//!   launch hydrates `satellites_tle` too, no manual step required.
+//! - v1: satellites + frequencies only; TLE had to be seeded separately.
+//! - v2: adds a `tle` array sourced from CelesTrak — first launch hydrates
+//!   `satellites_tle` too, no manual step required.
 //!
 //! Core stays Tauri-free: this module reads raw bytes (already loaded by
 //! the `commands` layer from the Tauri resource dir) and seeds the DB.
