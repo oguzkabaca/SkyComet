@@ -1,8 +1,9 @@
 //! `RotorBackend` trait — the command boundary shared by every rotor
-//! implementation (backlog B-009). Deliberately introduced in **F9**, not F8:
-//! AGENTS §1.4 forbids a trait with a single implementation, and F8 had only
-//! the [`Simulator`]. F9 adds [`super::serial::SerialRotor`] (real hardware) as
-//! the second honest implementation, so the abstraction is now earned.
+//! implementation. Deliberately introduced late: the trait policy
+//! (docs/04-conventions.md) forbids a trait with a single implementation, and
+//! for a long time [`Simulator`] was the only one. Once
+//! [`super::serial::SerialRotor`] (real hardware) landed as the second honest
+//! implementation, the abstraction was earned.
 //!
 //! The trait sits at the **backend** level — "command a target, read the
 //! position, halt" — not the kinematic level. The simulator advances a model in

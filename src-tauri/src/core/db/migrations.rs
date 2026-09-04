@@ -33,9 +33,9 @@ CREATE INDEX IF NOT EXISTS idx_satellites_tle_name ON satellites_tle(name);
 CREATE INDEX IF NOT EXISTS idx_satellites_tle_epoch ON satellites_tle(epoch);
 "#;
 
-// F5 — Catalog & frequencies. Schema mirrors docs/calculations.md §7 and
-// roadmap §F5. Snapshot seed (ADR 0006) populates these tables on first
-// launch; sync_if_needed(Catalog) refreshes them later.
+// Catalog & frequencies. Schema mirrors docs/calculations.md §7. The snapshot
+// seed (ADR 0006) populates these tables on first launch;
+// sync_if_needed(Catalog) refreshes them later.
 const MIGRATION_0003: &str = r#"
 CREATE TABLE IF NOT EXISTS satellites (
     norad_id    INTEGER PRIMARY KEY NOT NULL,
@@ -67,10 +67,10 @@ CREATE TABLE IF NOT EXISTS satellite_frequencies (
 CREATE INDEX IF NOT EXISTS idx_satellite_frequencies_norad ON satellite_frequencies(norad_id);
 "#;
 
-// F6 — Operator profile (antenna + radio; rotor in F8). B-002 Option A:
-// single-row JSON payload enforced via CHECK(id = 1). Payload schema:
+// Operator profile (antenna + radio + rotor): single-row JSON payload,
+// enforced via CHECK(id = 1). Payload schema:
 // `{ "antenna": {...}, "radio": {...}, "rotor": null }` — rotor stays null
-// until F8. See docs/calculations.md §6.1 (B-002).
+// until the operator configures one. See docs/calculations.md §6.1.
 const MIGRATION_0004: &str = r#"
 CREATE TABLE IF NOT EXISTS profiles (
     id          INTEGER PRIMARY KEY CHECK(id = 1),

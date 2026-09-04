@@ -1,4 +1,4 @@
-//! Tauri command surface for F9 physical rotor control (SerialRotor).
+//! Tauri command surface for physical rotor control (SerialRotor).
 //!
 //! Holds the live serial connection in app state behind a `Mutex` and exposes
 //! connect / disconnect / goto / read / stop / status over IPC. All wire +
@@ -40,7 +40,7 @@ fn ensure_serial_rotor_enabled() -> Result<(), CommandError> {
     })
 }
 
-/// The concrete production rotor: the F8 codec over a real serial port.
+/// The concrete production rotor: the pure codec over a real serial port.
 type SerialRotorPort = SerialRotor<Box<dyn SerialPort>>;
 
 /// Live serial rotor connection (None when disconnected). Managed by Tauri.

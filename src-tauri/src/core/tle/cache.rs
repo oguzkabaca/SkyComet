@@ -5,7 +5,7 @@
 //! the first lookup for a NORAD pulls the row from the DB and stores it;
 //! subsequent lookups are pure memory reads.
 //!
-//! Discipline (see `knowledge/db.md` — "TLE cache"):
+//! Discipline:
 //! - Anything that mutates `satellites_tle` (upsert, delete) MUST call
 //!   `TleCache::invalidate(norad)` afterwards. The repo layer does not call
 //!   into the cache; the caller wires both.

@@ -1,8 +1,8 @@
 //! Antenna profile — operator-configurable RF input parameters.
 //!
 //! Canon: `docs/calculations.md` §6.1 (Antenna + Radio Profile table).
-//! Storage: B-002 Option A — single-row JSON payload in `profiles` table,
-//! managed by `core::profile`.
+//! Storage: single-row JSON payload in the `profiles` table, managed by
+//! `core::profile`.
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;

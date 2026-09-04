@@ -1,5 +1,5 @@
-//! Rotor kinematics — pure helpers shared by the simulator (F8.3) and, later,
-//! pass feasibility/pre-position analysis (F8.4). Canon: `docs/calculations.md`
+//! Rotor kinematics — pure helpers shared by the simulator and the pass
+//! feasibility / pre-position analysis. Canon: `docs/calculations.md`
 //! §8.2 (quantization, deadband) and §8.4 (az-wrap shortest path). No state,
 //! no I/O.
 

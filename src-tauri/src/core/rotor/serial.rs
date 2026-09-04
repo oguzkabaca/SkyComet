@@ -1,8 +1,7 @@
-//! `SerialRotor` — drives the F8 [`ProtocolEngine`] over a real serial port
-//! (F9, ADR 0010: the second `RotorBackend` implementation, backlog B-009).
+//! `SerialRotor` — drives the [`ProtocolEngine`] over a real serial port
+//! (ADR 0010: the second `RotorBackend` implementation).
 //!
-//! F9 adds **only** transport + watchdog; the wire codec is unchanged from F8
-//! and stays pure. The struct is generic over a [`RotorTransport`] so the
+//! This layer adds **only** transport + watchdog; the wire codec stays pure. The struct is generic over a [`RotorTransport`] so the
 //! framing/retry/limit logic is unit-tested against an in-memory mock — no
 //! hardware needed. The real port (`Box<dyn SerialPort>`) is one concrete `T`.
 //!

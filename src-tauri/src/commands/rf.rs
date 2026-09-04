@@ -1,4 +1,4 @@
-//! Tauri command surface for F6 RF planner.
+//! Tauri command surface for the RF planner.
 //!
 //! Two commands:
 //! - `get_doppler_curve` — SGP4 propagation across the pass window + range_km +

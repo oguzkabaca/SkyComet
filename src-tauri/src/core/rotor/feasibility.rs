@@ -1,9 +1,9 @@
-//! Rotor pass analysis — pure functions over a sampled pass track (F8.4).
+//! Rotor pass analysis — pure functions over a sampled pass track.
 //! Canon: `docs/calculations.md` §8.3 (peak rate + feasibility), §8.5 (flip),
 //! §8.6 (pre-position), §8.7 (operator brief score). No state, no I/O.
 //!
-//! These feed the Pass Planner "Rotor" column and the Operator Brief (UI/IPC in
-//! F8.5). Inputs are profile + sampled pass; the brief also folds in RF margin
+//! These feed the Pass Planner "Rotor" column and the Operator Brief.
+//! Inputs are profile + sampled pass; the brief also folds in RF margin
 //! (§6) and space-weather risk (§9), passed in by the caller.
 
 use serde::{Deserialize, Serialize};
@@ -201,7 +201,7 @@ pub struct BriefInputs {
 }
 
 /// Operator brief score 0–100 (calc §8.7). Weighted composite of pass quality
-/// signals, with fail-safe gates (AGENTS §1.9).
+/// signals, with fail-safe gates.
 pub fn brief_score(inputs: &BriefInputs) -> f64 {
     // Gate: an expired TLE means the target is untrustworthy → 0.
     if inputs.tle_expired {

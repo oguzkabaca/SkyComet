@@ -1,12 +1,12 @@
-//! Operator profile — combined antenna + radio (+ rotor F8+) persistence.
+//! Operator profile — combined antenna + radio + rotor persistence.
 //!
-//! B-002 Option A: single-row `profiles` table, JSON
-//! payload with shape `{ "antenna": {...}, "radio": {...}, "rotor": null }`.
-//! Rotor stays null until F8 introduces RotorProfile.
+//! Single-row `profiles` table, JSON payload with shape
+//! `{ "antenna": {...}, "radio": {...}, "rotor": {...} }`; `rotor` stays
+//! null until the operator configures one.
 //!
-//! Storage pattern mirrors `core::location` (save/load roundtrip via the
-//! shared `Database`), but uses the dedicated `profiles` table introduced
-//! by Migration 0004 (docs/03-database.md §Migration Listesi).
+//! The storage pattern mirrors `core::location` (save/load roundtrip via the
+//! shared `Database`), but uses the dedicated `profiles` table introduced by
+//! migration 0004 (see docs/03-database.md, "Migration list").
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value as JsonValue;
@@ -85,7 +85,7 @@ impl OperatorProfile {
     }
 
     fn to_payload_json(&self) -> Result<String, ProfileError> {
-        // Forward-compat: explicitly carry `rotor: null` so F8 readers can
+        // Forward-compat: explicitly carry `rotor: null` so a reader can
         // distinguish "not set yet" from "missing field".
         let antenna_value = serde_json::to_value(&self.antenna)
             .map_err(|e| ProfileError::Json(format!("serialize antenna: {e}")))?;
@@ -278,7 +278,10 @@ mod tests {
             .unwrap();
         let v: JsonValue = serde_json::from_str(&raw).unwrap();
         assert!(v.get("rotor").is_some(), "rotor key must be present");
-        assert!(v["rotor"].is_null(), "rotor must be null until F8");
+        assert!(
+            v["rotor"].is_null(),
+            "rotor must be null until the operator sets one"
+        );
         assert!(v.get("antenna").is_some());
         assert!(v.get("radio").is_some());
     }

@@ -2,18 +2,18 @@
 //!
 //! Canon: ADR 0010 (generic rotor architecture) + `docs/calculations.md` §8.1
 //! (RotorProfile parameters). The model is **axis-keyed** and read entirely
-//! from the profile — no hard-coded G-5500 constants in calculation code
-//! (AGENTS §1.9). G-5500 is exposed only as a named **preset** constructor.
+//! from the profile — no hard-coded G-5500 constants in calculation code.
+//! G-5500 is exposed only as a named **preset** constructor.
 //!
-//! Scope (F8.1): model + validation + persistence only. The protocol engine
-//! (`ProtocolSpec`/`ProtocolEngine`, ADR K3), `RotorBackend` trait + simulator
-//! (K4) and kinematic/feasibility/brief math (calc §8.3–8.7) arrive in F8.2+.
-//! A `protocol` field will be added to `RotorProfile` then as a serde-default
-//! field (backward compatible).
+//! This module holds the model, its validation and its persistence. The wire
+//! codec (`ProtocolSpec`/`ProtocolEngine`, ADR 0010 K3), the `RotorBackend`
+//! trait and simulator (K4) and the kinematic/feasibility/brief math
+//! (calc §8.3–8.7) live in sibling modules. `protocol` is a serde-default
+//! field, so profiles written before it existed still decode.
 //!
-//! Storage: B-002 Option A — single-row JSON payload in `profiles` table,
-//! managed by `core::profile`. `RotorProfile` is carried as
-//! `OperatorProfile.rotor: Option<RotorProfile>` (ADR K6, no migration).
+//! Storage: single-row JSON payload in the `profiles` table, managed by
+//! `core::profile`. `RotorProfile` is carried as
+//! `OperatorProfile.rotor: Option<RotorProfile>` (ADR 0010 K6, no migration).
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -21,7 +21,7 @@ use thiserror::Error;
 use super::protocol::{ProtocolEngine, ProtocolSpec};
 
 // --- G-5500 preset constants (forward-spec; ADR 0010 K2 — "G-5500 is only a
-// preset"). Named, no bare magic numbers (AGENTS §1.9). Values are a sane
+// preset"). Named, no bare magic numbers. Values are a sane
 // default for the Yaesu G-5500 az-el rotator; the operator may override every
 // field in Settings.
 pub const G5500_MODEL: &str = "Yaesu G-5500";
@@ -447,7 +447,7 @@ mod tests {
 
     #[test]
     fn legacy_rotor_without_protocol_key_decodes_to_none() {
-        // Older F8.1 payload shape had no `protocol` field.
+        // The original payload shape had no `protocol` field.
         let raw = r#"{"name":"x","model":"m","axis_type":"az_only",
             "az":{"range_min_deg":0,"range_max_deg":360,"slew_rate_deg_s":5,
             "resolution_deg":1,"overlap_deg":0,"deadband_deg":0.5,"park_deg":0},

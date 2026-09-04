@@ -189,7 +189,7 @@ export async function getPassTrack(
   });
 }
 
-// --- F5: catalog ----------------------------------------------------------
+// --- catalog --------------------------------------------------------------
 
 export interface CatalogSummary {
   noradId: number;
@@ -324,7 +324,7 @@ export async function getGroundTrack(
   });
 }
 
-// --- F6: operator profile (antenna + radio) -------------------------------
+// --- operator profile (antenna + radio) -----------------------------------
 
 export type Polarization = 'lhcp' | 'rhcp' | 'linear_h' | 'linear_v';
 
@@ -388,7 +388,7 @@ export async function resetProfile(): Promise<OperatorProfile> {
   return invoke<OperatorProfile>('reset_profile');
 }
 
-// --- F6: RF planner (doppler curve + link budget) ------------------------
+// --- RF planner (doppler curve + link budget) -----------------------------
 
 export interface DopplerSample {
   timeOffsetSec: number;
@@ -461,7 +461,7 @@ export async function getLinkBudget(
   });
 }
 
-// --- F7: space weather risk -----------------------------------------------
+// --- space weather risk ---------------------------------------------------
 
 export type SpaceWeatherLevel = 'G0' | 'G1' | 'G2' | 'G3' | 'G4' | 'G5' | 'UNKNOWN';
 export type SpaceWeatherScaleSource = 'noaa' | 'derived' | 'none';
@@ -488,7 +488,7 @@ export async function syncSpaceWeather(): Promise<SpaceWeatherRisk> {
   return invoke<SpaceWeatherRisk>('sync_space_weather');
 }
 
-// --- F8: rotor presets + pass feasibility + operator brief ----------------
+// --- rotor presets + pass feasibility + operator brief --------------------
 
 export type Feasibility = 'ok' | 'slow' | 'impossible';
 
@@ -572,7 +572,7 @@ export async function getOperatorBrief(
   });
 }
 
-// --- F9: physical serial rotor (SerialRotor) ------------------------------
+// --- physical serial rotor (SerialRotor) ----------------------------------
 
 export interface SerialPortInfo {
   name: string;

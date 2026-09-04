@@ -495,8 +495,8 @@ async fn refresh_tle_if_stale(
             tle_skipped,
             ..
         }) => {
-            // Cached propagators may hold the old elsets; drop everything,
-            // the lazy reload picks up the fresh rows (knowledge/db.md rule).
+            // Cached propagators may hold the old elsets; drop everything and
+            // let the lazy reload pick up the fresh rows.
             cache.invalidate_all();
             tracing::info!(tle_written, tle_skipped, "automatic TLE refresh complete");
             emit_data_refresh(app, Dataset::Tle, "completed", None);

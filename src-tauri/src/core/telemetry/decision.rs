@@ -2,7 +2,7 @@
 //!
 //! Pure function: input is the last frame's `received_at` + `now`, output a
 //! [0,1] liveness score. Requires **no token** — computed solely from the
-//! recency of frames already in the DB (independent of the B-006 token decision).
+//! recency of frames already in the DB.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};

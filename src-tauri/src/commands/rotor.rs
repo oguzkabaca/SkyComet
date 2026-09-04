@@ -1,4 +1,4 @@
-//! Tauri command surface for F8.5 rotor analysis — Operator Brief + Pass
+//! Tauri command surface for rotor analysis — Operator Brief + Pass
 //! Planner "Rotor" column. Orchestrates pass track sampling (§5), rotor
 //! feasibility/flip/pre-position (§8.3/8.5/8.6), RF margin (§6) and space
 //! weather risk (§9) into the brief score (§8.7).

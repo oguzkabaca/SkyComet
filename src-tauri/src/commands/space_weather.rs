@@ -1,4 +1,4 @@
-//! Space weather IPC surface (F7).
+//! Space weather IPC surface.
 //!
 //! Bridges `core/space_weather` (risk model + repo) and `core/sync` to the
 //! frontend. `get_space_weather_risk` is read-only; `sync_space_weather`

@@ -1,7 +1,7 @@
 //! Rotor simulator — a concrete kinematic model of a rotor under command
-//! (ADR 0010 K4, F8.3). **Not a trait**: `Simulator` is the single F8
-//! implementation; the `RotorBackend` trait + `SerialRotor` arrive in F9 once a
-//! second real implementation exists (AGENTS §1.4, backlog B-009).
+//! (ADR 0010 K4). `Simulator` was the first implementation; the `RotorBackend`
+//! trait was introduced only once `SerialRotor` made a second real
+//! implementation exist (docs/04-conventions.md, trait policy).
 //!
 //! Integrates position toward a commanded target at the profile's slew rate,
 //! honours the deadband (calc §8.2), clamps to each axis range, and resolves

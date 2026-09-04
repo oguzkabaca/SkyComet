@@ -11,7 +11,7 @@ interface Props {
   size?: number;
   /** Live satellite position — drawn as a filled marker when above the horizon. */
   live?: LookAngle | null;
-  /** Rotor actual (triangle) and target (outer ring) look angles (M4). */
+  /** Rotor actual (triangle) and target (outer ring) look angles. */
   rotorActual?: LookAngle | null;
   rotorTarget?: LookAngle | null;
   /** Fill the parent (a square wrapper caps it) instead of the default cap. */
@@ -29,8 +29,8 @@ type PolarView = 'sky' | 'map';
  * seen by an observer on their back facing the sky (Heavens-Above / GPredict /
  * SatPC32). Map-view mirrors the E-W axis (E right, compass convention).
  *
- * INVARIANT: the sky-view sign is x = -r·sin(az) — DO NOT CHANGE it
- * (knowledge/ui.md F4). Map-view is the mirror `xSign = +1`; y is unchanged.
+ * INVARIANT: the sky-view sign is x = -r·sin(az) — DO NOT CHANGE it. Map-view
+ * is the mirror `xSign = +1`; y is unchanged.
  */
 function project(azimuthDeg: number, elevationDeg: number, radius: number, xSign: number) {
   const rNorm = Math.max(0, (90 - elevationDeg) / 90);

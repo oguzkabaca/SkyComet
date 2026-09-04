@@ -1,13 +1,13 @@
 //! Sync façade (ADR 0005).
 //!
 //! One module fronts every "fetch remote → write DB → remember when"
-//! flow. F5 starts with `Dataset::Catalog`; F7 adds `Telemetry` and
-//! `SpaceWeather` keys before their fetchers exist.
+//! flow, keyed by `Dataset` (`Catalog`, `Tle`, `Telemetry`, `SpaceWeather`).
 //!
 //! `sync_if_needed` does *not* know about the TLE cache. After a
 //! successful `Synced` outcome on `Dataset::Catalog`, the caller is
-//! responsible for calling `TleCache::invalidate_all()` — see
-//! `knowledge/db.md` "Cache invalidation disiplini".
+//! responsible for calling `TleCache::invalidate_all()`: whoever writes to
+//! `satellites_tle` owns the invalidation, because the sync layer holds no
+//! cache handle.
 
 use chrono::{DateTime, Duration as ChronoDuration, Utc};
 use thiserror::Error;
@@ -313,7 +313,7 @@ fn retry_is_deferred(dataset: Dataset, last_attempt: DateTime<Utc>) -> bool {
 }
 
 /// Sync the dataset if stale; otherwise skip. The caller decides what
-/// `max_age` means (Catalog: 30 days per roadmap §F5).
+/// `max_age` means (Catalog: 30 days).
 pub async fn sync_if_needed(
     db: &Database,
     coordinator: &SyncCoordinator,
@@ -386,7 +386,7 @@ pub async fn sync_if_needed(
 /// Manual "Sync now": bypasses normal dataset freshness.
 /// TLE is the exception: CelesTrak's two-hour request cadence is a hard
 /// provider limit, so a recent attempt returns `Deferred`. Telemetry remains
-/// unsupported (B-006=B).
+/// unsupported.
 pub async fn force_sync(
     db: &Database,
     coordinator: &SyncCoordinator,
