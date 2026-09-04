@@ -90,6 +90,32 @@ listen<CatalogSyncEvent>('catalog_sync', (e) => setSyncPhase(e.payload.phase));
 
 There is no REST or WebSocket layer; `invoke` and `emit` are the only channels.
 
+### Live tracking sequence
+
+```mermaid
+sequenceDiagram
+    actor Operator
+    participant UI as React UI
+    participant IPC as Tauri command layer
+    participant Core as Rust tracking core
+    participant DB as SQLite
+
+    Operator->>UI: Start tracking a satellite
+    UI->>IPC: start_tracking(norad)
+    IPC->>DB: Load station and current TLE
+    IPC-->>UI: Tracking accepted
+
+    loop Every 500 ms
+        IPC->>Core: Propagate satellite state
+        Core-->>IPC: Az / El / Range / Range rate
+        IPC-->>UI: emit tracking_update
+        UI-->>Operator: Refresh operational view
+    end
+```
+
+The loop copies the active target and releases shared state before propagating, and it skips
+missed ticks instead of accumulating delayed updates.
+
 ## Concurrency policy
 
 - All I/O runs in `tokio` tasks
