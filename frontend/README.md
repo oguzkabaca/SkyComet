@@ -14,7 +14,7 @@ src/
 ├── viz/              ← SVG visualizations (PolarPlot, WorldMap, DopplerChart, LinkBudgetTable)
 ├── components/       ← shared primitives (Card, Button, Field, Tag, …)
 ├── stores/           ← realtime state (tracking ticks, sync status)
-├── theme/            ← theme provider (Calm / Paper / Dark) with localStorage persistence
+├── theme/            ← theme provider (six themes) with localStorage persistence
 ├── styles/           ← design tokens and base styles
 └── lib/ipc/          ← typed wrappers over Tauri invoke + event listeners
 ```
@@ -25,7 +25,7 @@ The frontend is normally launched through Tauri (`cargo tauri dev` from the repo
 starts Vite and the Rust backend together. To run the web layer on its own:
 
 ```bash
-npm install
+npm ci
 npm run dev        # Vite dev server (IPC calls require the Tauri host)
 npm run lint       # ESLint (strict, no `any`)
 npm run build      # type-check + production bundle
@@ -34,7 +34,8 @@ npm run build      # type-check + production bundle
 ## Conventions
 
 - **CSS Modules** for component styles; no global CSS beyond `styles/tokens.css` and `styles/base.css`.
-- **Design tokens** drive all colors, spacing, and typography across the three themes.
+- **Design tokens** drive all colors, spacing, and typography across the six themes
+  (Calm, Paper, Fog, Dark, Midnight, Console — see `theme/ThemeContext.ts`).
 - **Strict TypeScript** — `any` is disallowed; IPC payload types live in `lib/ipc`.
 - One component per file to keep React Fast Refresh stable.
 

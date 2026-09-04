@@ -28,6 +28,12 @@ Format `NNNN-kebab-case-title.md`, with a sequence number.
 > Note: some ADR numbers (0003, 0007, 0009) belong to internal development processes and are
 > not part of this repository; the gaps in numbering are intentional.
 
+Inside an ADR, `K1`, `K2`, … number that document's own decision points, and `F0`–`F9` refer to
+the numbered implementation phases the project was built in (all complete — the label records
+when something was built). `B-0NN` refers to a backlog entry; the backlog is part of the
+development workflow and is not published here. The same legend appears in
+[the calculation canon](../calculations.md#identifier-legend).
+
 ## When to write an ADR
 
 - When a new major crate is added

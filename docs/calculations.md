@@ -28,6 +28,18 @@ Each calculation block contains these fields:
 When a formula, constant, or tolerance changes, this document is updated **in the same commit** as the
 code change. A retired formula is tagged (`> Status: removed (F-N)`) rather than deleted.
 
+### Identifier legend
+
+Some entries carry short identifiers from SkyComet's development history:
+
+| Prefix | Meaning |
+|---|---|
+| `F0`–`F9` | The numbered implementation phases the project was built in. All are complete; the label records **when** a formula entered the codebase, not a current work item. |
+| `M0`–`M9` | Sequential milestones inside one sprint. Where they appear, the ADR that introduced them defines them (for example ADR 0013 for the Quick Track redesign). |
+| `K1`–`K7` | Numbered decision points **within a single ADR** — resolved by reading the headings of that same document. |
+| `B-0NN` | Backlog entries. The backlog is part of the development workflow and is not published in this repository, so these are references to deferred work rather than links. |
+
+
 `F<n>` is provenance only: it names the implementation phase in which an entry was introduced.
 The numbered phases are complete; the label is kept so the change history of a formula stays
 readable, and it carries no meaning for the current behavior of the code.
