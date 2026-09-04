@@ -5,6 +5,8 @@
 }
 
 .toolbar {
+  --catalog-paired-control-width: 198px;
+
   flex: none;
   display: flex;
   flex-wrap: wrap;
@@ -14,9 +16,19 @@
   border-bottom: 1px solid var(--border-soft);
 }
 
+.scopeControl {
+  flex: none;
+  width: var(--catalog-paired-control-width);
+  height: var(--control-height);
+}
+
+.scopeControl > div {
+  width: 100%;
+}
+
 .search {
-  flex: 1 1 240px;
-  min-width: 200px;
+  flex: 1 1 180px;
+  min-width: 180px;
   height: var(--control-height);
   padding: 0 12px;
   background: var(--bg-inset);
@@ -32,32 +44,139 @@
   border-color: var(--accent);
 }
 
-.meta {
+.syncAges {
   min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   color: var(--fg-dim);
   font-size: 12px;
   font-family: var(--font-mono);
   line-height: 1;
   white-space: nowrap;
-  padding-left: 9px;
+  padding-left: 8px;
   border-left: 1px solid var(--border-soft);
 }
 
-.syncButton {
+.syncAgeDivider {
+  color: var(--fg-faint);
+}
+
+.syncControl {
+  flex: none;
+  display: inline-flex;
+  align-items: stretch;
   height: var(--control-height);
-  min-width: 88px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.syncAction {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  width: var(--catalog-paired-control-width);
+  height: var(--control-height);
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--control-radius-pill);
+  background: var(--accent);
+  transition: border-radius 180ms ease;
+}
+
+.syncControlOpen .syncAction {
+  border-radius: var(--control-radius-pill) 0 0 var(--control-radius-pill);
+}
+
+.syncAction .syncButton {
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+}
+
+.syncAction .syncButton:focus-visible {
+  outline-offset: -3px;
+}
+
+.syncToggle {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  width: 34px;
+  height: 100%;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-fg);
+  cursor: pointer;
+  transition: filter 120ms;
+}
+
+.syncToggle::before {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 1px;
+  background: currentColor;
+  content: '';
+  opacity: 0.28;
+}
+
+.syncToggle:hover {
+  filter: brightness(1.06);
+}
+
+.syncToggle:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: -3px;
+}
+
+.syncChevron {
+  width: 12px;
+  height: 12px;
+  transition: transform 180ms ease;
+}
+
+.syncControlOpen .syncChevron {
+  transform: rotate(180deg);
+}
+
+.syncReveal {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 220ms ease, opacity 140ms ease;
+}
+
+.syncRevealOpen {
+  max-width: 460px;
+  opacity: 1;
 }
 
 .syncState {
   flex: none;
   max-width: 100%;
+  width: max-content;
+  box-sizing: border-box;
   height: var(--control-height);
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 0 11px;
+  gap: 8px;
+  padding: 0 10px;
   border: 1px solid var(--border-soft);
-  border-radius: var(--control-radius-pill);
+  border-left: 0;
+  border-radius: 0 var(--control-radius-pill) var(--control-radius-pill) 0;
   background: var(--bg-inset);
 }
 
@@ -65,6 +184,14 @@
   padding: 0;
   border: 0;
   background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .syncAction,
+  .syncChevron,
+  .syncReveal {
+    transition: none;
+  }
 }
 
 .alerts {

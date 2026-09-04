@@ -71,6 +71,11 @@ function formatTimeAgo(iso: string | null): string {
   return 'just now';
 }
 
+function compactTimeAgo(value: string): string {
+  if (value === 'just now') return 'now';
+  return value.endsWith(' ago') ? value.slice(0, -4) : value;
+}
+
 function statusTone(status: string | null): Tone {
   if (status === 'alive') return 'ok';
   if (status === 'dead' || status === 'decayed' || status === 're-entered') return 'danger';
@@ -117,6 +122,7 @@ export function SatelliteCatalog() {
     kind: 'loading',
   });
   const [syncPhase, setSyncPhase] = useState<CatalogSyncEvent['phase'] | null>(null);
+  const [syncDetailsOpen, setSyncDetailsOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [backgroundTleError, setBackgroundTleError] = useState<string | null>(null);
   const [syncStatusReloadKey, setSyncStatusReloadKey] = useState(0);
@@ -349,6 +355,8 @@ export function SatelliteCatalog() {
         : formatTimeAgo(syncView.lastSync.lastSyncedAt);
   const tleStatus = syncStatusState.kind === 'known' ? syncStatusState.status : null;
   const tleLastSyncText = formatTimeAgo(tleStatus?.tleLastSyncedAt ?? null);
+  const compactLastSyncText = compactTimeAgo(lastSyncText);
+  const compactTleLastSyncText = compactTimeAgo(tleLastSyncText);
   const tleLastError = tleStatus?.tleLastError ?? null;
   const tleDisplayError =
     backgroundTleError ??
@@ -365,23 +373,80 @@ export function SatelliteCatalog() {
           onChange={onQueryChange}
           className={styles.search}
         />
-        <SegmentedControl
-          options={SCOPE_OPTIONS}
-          value={scope}
-          onChange={onScopeChange}
-          ariaLabel="Catalog scope"
-        />
-        <Button className={styles.syncButton} variant="primary" onClick={onSync} disabled={syncing}>
-          {syncing ? 'Syncing…' : 'Sync now'}
-        </Button>
-        {syncView.canRetryStatus && <Button onClick={retrySyncStatus}>Retry status</Button>}
-        <div className={styles.syncState} aria-live="polite">
-          <Tag tone={syncView.badgeTone}>{syncView.badgeText}</Tag>
-          <span className={styles.meta}>
-            Last sync {lastSyncText}
-          </span>
-          <span className={styles.meta}>TLE last sync {tleLastSyncText}</span>
+        <div className={styles.scopeControl}>
+          <SegmentedControl
+            options={SCOPE_OPTIONS}
+            value={scope}
+            onChange={onScopeChange}
+            ariaLabel="Catalog scope"
+          />
         </div>
+        <div
+          className={
+            syncDetailsOpen
+              ? `${styles.syncControl} ${styles.syncControlOpen}`
+              : styles.syncControl
+          }
+        >
+          <div className={styles.syncAction}>
+            <Button
+              className={styles.syncButton}
+              variant="primary"
+              onClick={onSync}
+              disabled={syncing}
+            >
+              {syncing ? 'Syncing…' : 'Sync now'}
+            </Button>
+            <button
+              type="button"
+              className={styles.syncToggle}
+              aria-label={syncDetailsOpen ? 'Hide sync status' : 'Show sync status'}
+              aria-expanded={syncDetailsOpen}
+              aria-controls="catalog-sync-status"
+              onClick={() => setSyncDetailsOpen((open) => !open)}
+            >
+              <svg
+                className={styles.syncChevron}
+                viewBox="0 0 12 12"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="m4 2.5 3.5 3.5L4 9.5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+          <div
+            id="catalog-sync-status"
+            className={
+              syncDetailsOpen
+                ? `${styles.syncReveal} ${styles.syncRevealOpen}`
+                : styles.syncReveal
+            }
+            aria-hidden={!syncDetailsOpen}
+          >
+            <div className={styles.syncState} aria-live="polite">
+              <Tag tone={syncView.badgeTone}>{syncView.badgeText}</Tag>
+              <span
+                className={styles.syncAges}
+                title={`Catalog last sync ${lastSyncText}; TLE last sync ${tleLastSyncText}`}
+                aria-label={`Catalog last sync ${lastSyncText}; TLE last sync ${tleLastSyncText}`}
+              >
+                <span>{compactLastSyncText}</span>
+                <span className={styles.syncAgeDivider} aria-hidden="true">
+                  ·
+                </span>
+                <span>TLE {compactTleLastSyncText}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+        {syncView.canRetryStatus && <Button onClick={retrySyncStatus}>Retry status</Button>}
       </div>
 
       {(error || syncView.statusError || tleDisplayError || (syncMessage && !syncing)) && (
