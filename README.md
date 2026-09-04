@@ -16,11 +16,13 @@ control into one focused application.
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4.svg)
 ![Built with Rust and Tauri](https://img.shields.io/badge/built%20with-Rust%20%2B%20Tauri-24C8DB.svg)
 
-<br>
+<!-- SCREENSHOT SLOT: hero — see docs/assets/README.md for what to capture.
+     Uncomment both lines once docs/assets/quick-track.png is in place.
 
 ![Quick Track during a live ISS pass — sky track, live azimuth and elevation, Doppler-corrected tuning and a pass readiness score](docs/assets/quick-track.png)
 
 <sub>Quick Track during an ISS pass — live sky track, Doppler-corrected tuning and pass readiness in one operational view.</sub>
+-->
 
 </div>
 
@@ -48,16 +50,20 @@ workflow in one place and answers the question that matters at the station:
   rotor feasibility in depth.
 - **RF Planner** — turn a catalog or custom frequency into a Doppler tuning curve, AOS/TCA/LOS
   guidance and a complete downlink link-budget verdict.
-- **Live satellite state** — update azimuth, elevation, range, range rate, altitude and pass phase
+- **Live satellite state** — azimuth, elevation, range, range rate, altitude and pass phase
   on a 500 ms tracking loop.
-- **Catalog and map** — browse more than 2,700 satellites, inspect radio profiles and follow
-  ground tracks on an offline-capable world map.
+- **Catalog and map** — browse the SatNOGS amateur-radio catalog (~2 700 satellites in the
+  embedded snapshot), inspect radio profiles and follow ground tracks on an offline-capable
+  world map.
 - **Space weather** — bring NOAA/SWPC geomagnetic risk into the same decision surface as the pass.
 - **Rotor operations** — configure generic Az-El, Az-only or El-only profiles and analyze slew,
   flip and pre-position feasibility. (GS-232 serial hardware control ships disabled in the alpha
   channel pending physical verification.)
 - **Operator Brief** — combine pass geometry, RF margin, space weather and rotor feasibility
   into one readiness score.
+
+<!-- SCREENSHOT SLOT: interface gallery — see docs/assets/README.md.
+     Uncomment this block once the four PNGs are in place.
 
 ## Interface
 
@@ -67,8 +73,7 @@ workflow in one place and answers the question that matters at the station:
 | <sub>**Pass Planner** — every useful pass in the next hours on one timeline, with quality presets and per-pass detail.</sub> | <sub>**Satellite Passes** — one satellite in depth: polar sky track, pass windows, durations and quality scores.</sub> |
 | ![RF Planner with link margin, Doppler span and the full Doppler tuning curve](docs/assets/rf-planner.png) | ![Satellite catalog with radio profiles and a live ground-track map](docs/assets/catalog.png) |
 | <sub>**RF Planner** — link margin verdict, Doppler span and AOS→LOS receiver tuning guidance for the selected pass.</sub> | <sub>**Catalog** — amateur radio satellites with status, transmitter profiles and an offline-capable ground-track map.</sub> |
-
-<sub>Screenshots show the development preview in the Dark theme, rendered with simulated pass data.</sub>
+-->
 
 ## Operator workflow
 
@@ -133,8 +138,8 @@ SQLite database.
 |---|---|---|
 | Desktop shell | Tauri v2 | Native window, lifecycle, IPC and packaging |
 | Core | Rust | Orbit propagation, RF analysis, synchronization and rotor logic |
-| Interface | React + TypeScript | Operator workflows, state and visualizations |
-| Data | SQLite | Local station settings, catalog data, TLEs and runtime metadata |
+| Interface | React 19 + TypeScript | Operator workflows, state and visualizations |
+| Data | SQLite (rusqlite, bundled) | Local station settings, catalog data, TLEs and runtime metadata |
 | Realtime | Tauri `emit` events | 500 ms tracking updates without a local web service |
 | External data | CelesTrak, SatNOGS, NOAA/SWPC | Refreshable public orbital, radio and weather data |
 
@@ -145,7 +150,8 @@ actively refined through live Windows/WebView2 testing.
 
 | Area | Current evidence | Status |
 |---|---|---|
-| Automated behavior | 287 unit tests + 2 integration tests | Verified in CI |
+| Rust behavior | 326 unit + 5 database-safety + 2 integration tests | Verified in CI |
+| Frontend behavior | 83 Vitest contract tests, ESLint and a typechecked production build | Verified in CI |
 | Numeric models | Canonical sanity values and regression tests | Verified |
 | Windows/WebView2 | Continuous development and live operator review | Verified |
 | macOS and Linux | No maintained build or manual validation yet | Unverified |
@@ -154,13 +160,23 @@ actively refined through live Windows/WebView2 testing.
 Formulas, constants, tolerances and sanity values are documented in
 [the calculation canon](docs/calculations.md).
 
+### Known limitations
+
+- **New high-numbered catalog objects are not ingested yet.** CelesTrak has moved past 99 999
+  NORAD catalog identifiers, and the legacy three-line TLE format cannot represent the new
+  objects. Migrating the ingest path to OMM (JSON/CSV) is the next data-layer task; until then
+  recently catalogued satellites may be missing from TLE refreshes.
+- **Windows only.** There is no maintained macOS or Linux build.
+- **Serial rotor hardware control is gated off** in alpha builds (see
+  [Download](#download)).
+
 ## Build the development preview
 
 Prefer the [installer](#download) unless you are changing the code. To run SkyComet from source
 on Windows, install:
 
-- [Rust](https://www.rust-lang.org/tools/install) **1.95.0**
-- [Node.js](https://nodejs.org/) **22.12.0** and npm
+- [Rust](https://www.rust-lang.org/tools/install) **1.95.0** (pinned in `rust-toolchain.toml`)
+- [Node.js](https://nodejs.org/) **22.12.0** and npm (pinned in `.nvmrc`)
 - [Tauri CLI v2](https://v2.tauri.app/start/prerequisites/)
 - Visual Studio 2022 Build Tools, Windows SDK and WebView2 Runtime
 
@@ -168,7 +184,7 @@ on Windows, install:
 git clone https://github.com/oguzkabaca/SkyComet.git
 cd SkyComet
 
-npm install --prefix frontend
+npm ci --prefix frontend
 cargo install tauri-cli --version "^2"
 
 # Development mode with hot reload
@@ -193,16 +209,23 @@ application resources; Python, Node.js and a sidecar service are not shipped wit
 
 ## Quality gate
 
+The same commands CI runs ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+
 ```powershell
 cd src-tauri
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
-cargo test
+cargo test --no-fail-fast
 
 cd ../frontend
+npx tsc --noEmit
 npm run lint
+npm test
 npm run build
 ```
+
+A weekly [security audit workflow](.github/workflows/audit.yml) runs `cargo audit` and
+`npm audit` against the lockfiles.
 
 ## System architecture
 
@@ -260,7 +283,7 @@ missed ticks instead of accumulating delayed updates.
 
 | Document | Covers |
 |---|---|
-| [Architecture](docs/01-architecture.md) | Layer boundaries and IPC contract |
+| [Architecture](docs/01-architecture.md) | Layer boundaries and the IPC contract |
 | [Database](docs/03-database.md) | Runtime paths, migrations and persistence policy |
 | [Conventions](docs/04-conventions.md) | Rust, TypeScript, encoding and repository standards |
 | [Calculations](docs/calculations.md) | Numeric formulas, constants, tolerances and sanity values |
@@ -271,6 +294,7 @@ missed ticks instead of accumulating delayed updates.
 The numbered implementation phases are complete and SkyComet now evolves through focused product
 sprints. Current priorities are:
 
+- migrate TLE ingest to OMM (JSON/CSV) so catalog identifiers above 99 999 are supported;
 - validate GS-232 control with a physical Yaesu G-5500-class rotator and re-enable it in
   release builds;
 - iterate the alpha release channel toward a stable 0.1.0;
@@ -299,7 +323,7 @@ serial-device identifiers in public reports.
 ## Acknowledgments and data sources
 
 - Orbital elements: [CelesTrak](https://celestrak.org/)
-- Satellite and transmitter metadata: [SatNOGS](https://satnogs.org/)
+- Satellite and transmitter metadata: [SatNOGS](https://satnogs.org/) (CC BY-SA 4.0)
 - Space weather: [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov/)
 - World map vectors: [Natural Earth](https://www.naturalearthdata.com/) 110m data, public domain
 

@@ -32,7 +32,7 @@ Format `NNNN-kebab-case-title.md`, with a sequence number.
 
 - When a new major crate is added
 - When an architectural boundary changes (a layer added or removed)
-- When a choice is made contrary to a v1 decision
+- When a choice reverses or supersedes an earlier decision
 - When a decision involves a performance/security trade-off
 
 ## When not to write an ADR

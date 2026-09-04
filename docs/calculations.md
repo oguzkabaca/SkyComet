@@ -28,6 +28,10 @@ Each calculation block contains these fields:
 When a formula, constant, or tolerance changes, this document is updated **in the same commit** as the
 code change. A retired formula is tagged (`> Status: removed (F-N)`) rather than deleted.
 
+`F<n>` is provenance only: it names the implementation phase in which an entry was introduced.
+The numbered phases are complete; the label is kept so the change history of a formula stays
+readable, and it carries no meaning for the current behavior of the code.
+
 ### Boundary
 
 - This document is the **canon**, not a place for deep conceptual exposition.
