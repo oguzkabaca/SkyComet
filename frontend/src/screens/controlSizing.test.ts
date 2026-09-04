@@ -69,6 +69,13 @@ describe('screen control states', () => {
 
     expect(html).toContain('aria-label="Catalog scope"');
     expect(html).toContain('Sync now');
+    expect(html).toContain('aria-label="Show sync status"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('aria-controls="catalog-sync-status"');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain(
+      'aria-label="Catalog last sync checking…; TLE last sync never"',
+    );
     expect(html).toContain('aria-live="polite"');
     expect(html).toContain('checking…');
     expect(html).not.toContain('fresh');
