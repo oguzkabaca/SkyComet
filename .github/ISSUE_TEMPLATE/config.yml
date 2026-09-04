@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/oguzkabaca/SkyComet/security/advisories/new
     about: Report privately through GitHub. Do not open a public issue for a vulnerability.
   - name: Troubleshooting
-    url: https://github.com/oguzkabaca/SkyComet#troubleshooting-and-support
+    url: https://github.com/oguzkabaca/SkyComet#troubleshooting
     about: Check the README's troubleshooting table before filing — it covers the common cases.
